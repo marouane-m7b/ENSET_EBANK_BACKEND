@@ -9,6 +9,7 @@ import net.mahboub.enset_ebank_backend.enums.OperationType;
 import net.mahboub.enset_ebank_backend.repositories.AccountOperationRepository;
 import net.mahboub.enset_ebank_backend.repositories.BankAccountRepository;
 import net.mahboub.enset_ebank_backend.repositories.CustomerRepository;
+import net.mahboub.enset_ebank_backend.services.BankService;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -26,6 +27,13 @@ public class EnsetEbankBackendApplication {
     }
 
     @Bean
+    CommandLineRunner commandLineRunner(BankService bankService) {
+        return args -> {
+            bankService.consulter();
+        };
+    }
+
+    //@Bean
     CommandLineRunner start(CustomerRepository customerRepository,
                             BankAccountRepository bankAccountRepository,
                             AccountOperationRepository accountOperationRepository){
