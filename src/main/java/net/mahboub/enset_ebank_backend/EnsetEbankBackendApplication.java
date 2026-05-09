@@ -1,16 +1,20 @@
 package net.mahboub.enset_ebank_backend;
 
-import net.mahboub.enset_ebank_backend.entities.*;
+import net.mahboub.enset_ebank_backend.dtos.BankAccountDTO;
+import net.mahboub.enset_ebank_backend.dtos.CurrentBankAccountDTO;
+import net.mahboub.enset_ebank_backend.dtos.CustomerDTO;
+import net.mahboub.enset_ebank_backend.dtos.SavingBankAccountDTO;
+import net.mahboub.enset_ebank_backend.entities.AccountOperation;
+import net.mahboub.enset_ebank_backend.entities.CurrentAccount;
+import net.mahboub.enset_ebank_backend.entities.Customer;
+import net.mahboub.enset_ebank_backend.entities.SavingAccount;
 import net.mahboub.enset_ebank_backend.enums.AccountStatus;
 import net.mahboub.enset_ebank_backend.enums.OperationType;
-import net.mahboub.enset_ebank_backend.exceptions.BalanceNotSufficientException;
-import net.mahboub.enset_ebank_backend.exceptions.BankAccountNotFoundException;
 import net.mahboub.enset_ebank_backend.exceptions.CustomerNotFoundException;
 import net.mahboub.enset_ebank_backend.repositories.AccountOperationRepository;
 import net.mahboub.enset_ebank_backend.repositories.BankAccountRepository;
 import net.mahboub.enset_ebank_backend.repositories.CustomerRepository;
 import net.mahboub.enset_ebank_backend.services.BankAccountService;
-import net.mahboub.enset_ebank_backend.services.BankService;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -28,11 +32,11 @@ public class EnsetEbankBackendApplication {
         SpringApplication.run(EnsetEbankBackendApplication.class, args);
     }
 
-    @Bean
+    //@Bean
     CommandLineRunner commandLineRunner(BankAccountService bankAccountService){
         return args -> {
-            Stream.of("Hassan", "Imane", "Mohamed").forEach(name -> {
-                Customer customer = new Customer();
+            Stream.of("Marouane", "Yassmine", "Ali").forEach(name -> {
+                CustomerDTO customer = new CustomerDTO();
                 customer.setName(name);
                 customer.setEmail(name+"@gmail.com");
                 bankAccountService.saveCustomer(customer);
@@ -41,17 +45,24 @@ public class EnsetEbankBackendApplication {
                 try {
                     bankAccountService.saveCurrentBankAccount(Math.random()*90000,9000, customer.getId());
                     bankAccountService.saveSavingBankAccount(Math.random()*12000,5.6, customer.getId());
-                    List<BankAccount> bankAccounts = bankAccountService.bankAccountList();
-                    for (BankAccount bankAccount:bankAccounts){
-                        for (int i = 0; i < 10; i++) {
-                            bankAccountService.credit(bankAccount.getId(), 10000+Math.random()*120000, "Credit");
-                            bankAccountService.debit(bankAccount.getId(), 1000+Math.random()*9000, "Debit");
-                        }
-                    }
-                } catch (CustomerNotFoundException | BankAccountNotFoundException | BalanceNotSufficientException e) {
+                } catch (CustomerNotFoundException e) {
                     e.printStackTrace();
                 }
             });
+            List<BankAccountDTO> bankAccounts = bankAccountService.bankAccountList();
+            for (BankAccountDTO bankAccount:bankAccounts){
+                for (int i = 0; i < 10; i++) {
+                    String accountId;
+
+                    if (bankAccount instanceof SavingBankAccountDTO) {
+                        accountId = ((SavingBankAccountDTO) bankAccount).getId();
+                    } else {
+                        accountId = ((CurrentBankAccountDTO) bankAccount).getId();
+                    }
+                    bankAccountService.credit(accountId, 10000+Math.random()*120000, "Credit");
+                    bankAccountService.debit(accountId, 1000+Math.random()*9000, "Debit");
+                }
+            }
         };
     }
     //@Bean
